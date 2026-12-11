@@ -18,7 +18,7 @@ Custom **Armbian** image for the **Bobcat 300 Miner** running on **Rockchip RK35
 ⚠️ **Important:** Boot behavior differs by model.  
 Please read the correct section below for your device.
  
-🛑 **Before you run `apt upgrade` / `apt full-upgrade`:** Bobcat 300 hardware is not yet mainlined in Armbian, and a free kernel/U-Boot upgrade can break your boot. Jump to **[Upgrade Safety](#upgrade-safety--holding-kernelu-boot-packages)** and hold those packages first — do this right after your first successful boot, before you forget.
+🛑 **Before you run `apt upgrade` / `apt full-upgrade`:** these images use their own kernel, DTB and U-Boot packages, and a free kernel/U-Boot upgrade can break your boot. Jump to **[Upgrade Safety](#upgrade-safety--holding-kernelu-boot-packages)** and hold those packages first — do this right after your first successful boot, before you forget.
  
 ---
  
@@ -141,14 +141,20 @@ chmod +x install_helium.sh
 ---
  
 # Upgrade Safety — Holding Kernel/U-Boot Packages
-Bobcat 300 hardware is not yet mainlined in Armbian. Letting `apt` freely upgrade the kernel, DTB, or U-Boot packages can break boot. For those reading this later:
+These images use a kernel, DTB and U-Boot built for the Bobcat, but they are subscribed to the stock Armbian package repository. Letting `apt` freely upgrade the kernel, DTB, U-Boot or board support packages can break boot. For those reading this later:
  
 1. Once you get a good Armbian boot and want to make it safe to `sudo apt upgrade`, do this:
 ```bash
-sudo apt-mark hold linux-image-current-rockchip64 linux-dtb-current-rockchip64 linux-u-boot-bobcat-29x-current
+sudo apt-mark hold linux-image-current-rockchip64 linux-dtb-current-rockchip64 linux-u-boot-bobcat-29x-current armbian-bsp-cli-bobcat-29x-current
 ```
  
-This holds the kernel updates back. This works (holds those 3 packages from upgrading) for `sudo apt upgrade`, but may not work for `sudo apt full-upgrade` (i.e. `full-upgrade` may not hold — not sure, not tested, but beware).
+This holds the kernel, DTB, U-Boot and board support packages back. `apt` honors holds for both `sudo apt upgrade` and `sudo apt full-upgrade`; the held packages show up as "kept back". Check what is held with `apt-mark showhold`. The same command applies to the G285 image: its packages also use the `bobcat-29x` names.
+ 
+## Upstream Armbian status (December 2026)
+ 
+- **G290 / G295 (Bobcat 29X):** now a community-supported board in upstream Armbian ([armbian/build#11177](https://github.com/armbian/build/pull/11177), merged 2026-11-18). The stable repository ships `rk3566-bobcat-29x.dtb` in `linux-dtb-current-rockchip64` as of 26.11.6 (kernel 6.18.67). Upgrading an existing install of this image to the stock packages has **not been tested yet**, so keep the hold until someone confirms it boots.
+- **G285 (Bobcat 285):** upstream support is in review ([armbian/build#11814](https://github.com/armbian/build/pull/11814)). Keep the hold on this image **even after that merges**: the SD image here boots `dtb/rockchip/rk3566-bobcat.dtb` with `root=/dev/mmcblk0p3`, and the stock DTB package will ship the board as `rk3566-bobcat-285.dtb`, so a stock kernel/DTB upgrade leaves this image without its device tree.
+- **G280:** no upstream work yet.
  
 ---
  
